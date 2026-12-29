@@ -26,7 +26,7 @@ export function PageMeta({
   jsonLd,
 }: PageMetaProps) {
   const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
-  const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — Dog-Friendly Winery Directory`;
+  const fullTitle = title ? `${title} | ${SITE_NAME}` : "Dog-Friendly Wineries in Napa & Sonoma | Pups & Vines";
   const canonicalUrl = canonical ? `${BASE_URL}${canonical}` : BASE_URL;
 
   return (

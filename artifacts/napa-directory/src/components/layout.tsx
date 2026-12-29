@@ -231,8 +231,8 @@ export function Layout({ children }: { children: ReactNode }) {
               <h4 className="font-display font-bold text-lg mb-6 text-white">Explore</h4>
               <ul className="space-y-4 text-sm text-white/60">
                 <li><Link href="/directory" className="hover:text-white transition-colors">All Wineries</Link></li>
-                <li><Link href="/directory?region=Napa+Valley" className="hover:text-white transition-colors">Napa Valley</Link></li>
-                <li><Link href="/directory?region=Sonoma+County" className="hover:text-white transition-colors">Sonoma County</Link></li>
+                <li><Link href="/napa-valley-dog-friendly-wineries" className="hover:text-white transition-colors">Napa Valley</Link></li>
+                <li><Link href="/sonoma-county-dog-friendly-wineries" className="hover:text-white transition-colors">Sonoma County</Link></li>
                 <li><Link href="/directory?region=Calistoga" className="hover:text-white transition-colors">Calistoga</Link></li>
                 <li><Link href="/directory?region=Yountville" className="hover:text-white transition-colors">Yountville</Link></li>
               </ul>

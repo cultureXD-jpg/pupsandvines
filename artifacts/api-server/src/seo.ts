@@ -1,6 +1,6 @@
 const BASE_URL = "https://pupsandvines.com";
 const SITE_NAME = "Pups & Vines";
-const DEFAULT_TITLE = "Pups & Vines — Dog-Friendly Winery Directory";
+const DEFAULT_TITLE = "Dog-Friendly Wineries in Napa & Sonoma | Pups & Vines";
 const DEFAULT_DESCRIPTION =
   "Discover verified dog-friendly wineries across Napa Valley and Sonoma County. Every listing is pup-approved — tasting rooms, patios, and vineyards that welcome your dog.";
 const DEFAULT_OG_IMAGE = `${BASE_URL}/opengraph.jpg`;
@@ -131,7 +131,7 @@ function escapeHtml(str: string): string {
 const STATIC_BODY_HTML: Record<string, string> = {
   "/": `
     <main>
-      <h1>Pups &amp; Vines — Dog-Friendly Winery Directory</h1>
+      <h1>Dog-Friendly Wineries in Napa Valley &amp; Sonoma County</h1>
       <p>Discover verified dog-friendly wineries across Napa Valley and Sonoma County. Every listing is pup-approved — tasting rooms, patios, and vineyards that welcome your dog.</p>
       <section>
         <h2>Why Pups &amp; Vines?</h2>
@@ -140,8 +140,8 @@ const STATIC_BODY_HTML: Record<string, string> = {
       <section>
         <h2>Browse by Region</h2>
         <ul>
-          <li><a href="/directory?region=Napa+Valley">Napa Valley</a></li>
-          <li><a href="/directory?region=Sonoma+County">Sonoma County</a></li>
+          <li><a href="/napa-valley-dog-friendly-wineries">Dog-friendly wineries in Napa Valley</a></li>
+          <li><a href="/sonoma-county-dog-friendly-wineries">Dog-friendly wineries in Sonoma County</a></li>
           <li><a href="/directory?region=Calistoga">Calistoga</a></li>
           <li><a href="/directory?region=Rutherford">Rutherford</a></li>
           <li><a href="/directory?region=Yountville">Yountville</a></li>
@@ -428,3 +428,51 @@ export function getSeoForWinery(winery: {
 }
 
 export { DEFAULT_TITLE, DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE };
+
+
+export const COUNTY_PAGES = {
+  napa: {
+    path: "/napa-valley-dog-friendly-wineries",
+    title: "Dog-Friendly Wineries in Napa Valley",
+    description: "Every dog-friendly winery in Napa Valley in one place: St. Helena, Rutherford, Yountville, Calistoga, Carneros and Napa. See dog policies, ratings and photos before you go.",
+    intro: "Planning a day of wine tasting in Napa Valley with your dog? These wineries welcome pups on their patios, lawns and in some tasting rooms.",
+  },
+  sonoma: {
+    path: "/sonoma-county-dog-friendly-wineries",
+    title: "Dog-Friendly Wineries in Sonoma County",
+    description: "Every dog-friendly winery in Sonoma County in one place: Healdsburg, Dry Creek Valley, Sonoma, Glen Ellen, Kenwood, Santa Rosa and more. See dog policies, ratings and photos.",
+    intro: "Sonoma County is one of the most dog-friendly wine regions in California. These wineries welcome pups on their patios, picnic lawns and in some tasting rooms.",
+  },
+} as const;
+
+export function getSeoForCounty(
+  county: "napa" | "sonoma",
+  list: { id: number; name: string; address?: string | null; dogPolicy?: string | null }[],
+): SeoData {
+  const c = COUNTY_PAGES[county];
+  const title = `${c.title} | ${SITE_NAME}`;
+  const items = list
+    .map((w) => `<li><a href="/winery/${w.id}">${escapeHtml(w.name)}</a>${w.address ? ` — ${escapeHtml(w.address)}` : ""}${w.dogPolicy ? `<br>${escapeHtml(w.dogPolicy)}` : ""}</li>`)
+    .join("\n          ");
+  return {
+    title,
+    description: c.description,
+    canonical: `${BASE_URL}${c.path}`,
+    ogTitle: title,
+    ogDescription: c.description,
+    ogUrl: `${BASE_URL}${c.path}`,
+    ogImage: DEFAULT_OG_IMAGE,
+    ogType: "website",
+    robots: "index, follow",
+    bodyHtml: `
+    <main>
+      <h1>${escapeHtml(c.title)}</h1>
+      <p>${escapeHtml(c.intro)}</p>
+      <p>${list.length} verified dog-friendly wineries.</p>
+      <ul>
+          ${items}
+      </ul>
+      <p><a href="/map">See them on the map</a> or <a href="/directory">browse all wineries</a>.</p>
+    </main>`,
+  };
+}

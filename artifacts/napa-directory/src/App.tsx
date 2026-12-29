@@ -12,6 +12,7 @@ import WineryProfile from "@/pages/winery-profile";
 import About from "@/pages/about";
 import Terms from "@/pages/terms";
 import Privacy from "@/pages/privacy";
+import CountyPage from "@/pages/county";
 import MapPage from "@/pages/map";
 import Shop from "@/pages/shop";
 import NotFound from "@/pages/not-found";
@@ -70,6 +71,8 @@ function Router() {
             <Route path="/terms" component={Terms} />
             <Route path="/privacy" component={Privacy} />
             <Route path="/map" component={MapPage} />
+            <Route path="/napa-valley-dog-friendly-wineries">{() => <CountyPage county="napa" />}</Route>
+            <Route path="/sonoma-county-dog-friendly-wineries">{() => <CountyPage county="sonoma" />}</Route>
             <Route path="/shop" component={Shop} />
             <Route component={NotFound} />
           </Switch>

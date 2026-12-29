@@ -6,6 +6,8 @@ import path from "node:path";
 import {
   getSeoForStaticRoute,
   getSeoForWinery,
+  getSeoForCounty,
+  COUNTY_PAGES,
   injectSeoIntoHtml,
 } from "../artifacts/api-server/src/seo";
 import wineries from "../lib/api-client-react/src/wineries-data.json";
@@ -25,6 +27,12 @@ for (const route of ["/", "/directory", "/about", "/terms", "/privacy", "/map", 
   write(route, seo ? injectSeoIntoHtml(template, seo) : template);
   count++;
 }
+const SONOMA_REGIONS = new Set(["Sonoma County", "Dry Creek Valley"]);
+for (const county of ["napa", "sonoma"] as const) {
+  const list = wineries.filter((w) => (SONOMA_REGIONS.has(w.region ?? "") ? "sonoma" : "napa") === county);
+  write(COUNTY_PAGES[county].path, injectSeoIntoHtml(template, getSeoForCounty(county, list)));
+  count++;
+}
 for (const w of wineries) {
   const seo = getSeoForWinery(w);
   write(`/winery/${w.id}`, injectSeoIntoHtml(template, seo));
@@ -34,8 +42,11 @@ for (const w of wineries) {
 {
   const smPath = path.join(dist, "sitemap.xml");
   const sm = fs.readFileSync(smPath, "utf8");
-  const kept = sm.replace(/\s*<url>\s*<loc>https:\/\/pupsandvines\.com\/winery\/\d+<\/loc>[\s\S]*?<\/url>/g, "");
-  const entries = wineries
+  const kept = sm.replace(/\s*<url>\s*<loc>https:\/\/pupsandvines\.com\/(napa-valley|sonoma-county)-dog-friendly-wineries<\/loc>[\s\S]*?<\/url>/g, "").replace(/\s*<url>\s*<loc>https:\/\/pupsandvines\.com\/winery\/\d+<\/loc>[\s\S]*?<\/url>/g, "");
+  const countyEntries = Object.values(COUNTY_PAGES)
+    .map((c) => `\n  <url>\n    <loc>https://pupsandvines.com${c.path}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>`)
+    .join("");
+  const entries = countyEntries + wineries
     .map((w) => `\n  <url>\n    <loc>https://pupsandvines.com/winery/${w.id}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>`)
     .join("");
   fs.writeFileSync(smPath, kept.replace("</urlset>", `${entries}\n</urlset>`));
